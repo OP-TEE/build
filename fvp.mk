@@ -149,8 +149,7 @@ TF_A_FLAGS ?= \
 ifneq ($(MEASURED_BOOT),y)
 	TF_A_FLAGS += MEASURED_BOOT=0
 else
-	TF_A_FLAGS += MBEDTLS_DIR=$(ROOT)/mbedtls  \
-		      ARM_ROTPK_LOCATION=devel_rsa \
+	TF_A_FLAGS += ARM_ROTPK_LOCATION=devel_rsa \
 		      GENERATE_COT=1 \
 		      MEASURED_BOOT=1 \
 		      ROT_KEY=plat/arm/board/common/rotpk/arm_rotprivk_rsa.pem \
@@ -340,7 +339,7 @@ ifeq ($(SPMC_AT_EL),2)
 	FVP_ARGS += -C cluster0.gicv3.extended-interrupt-range-support=1 \
 		    -C cluster0.has_generic_authentication=1 \
 		    -C cluster0.has_pointer_authentication=2 \
-		    -C cluster0.has_branch_target_exception=1 \
+		    -C cluster0.bti_support_level=1 \
 		    -C cluster0.has_arm_v8-4=1 \
 		    -C cluster0.has_large_system_ext=1 \
 		    -C cluster0.has_large_va=1 \
@@ -349,7 +348,7 @@ ifeq ($(SPMC_AT_EL),2)
 		    -C cluster1.gicv3.extended-interrupt-range-support=1 \
 		    -C cluster1.has_generic_authentication=1 \
 		    -C cluster1.has_pointer_authentication=2 \
-		    -C cluster1.has_branch_target_exception=1 \
+		    -C cluster1.bti_support_level=1 \
 		    -C cluster1.has_arm_v8-4=1 \
 		    -C cluster1.has_large_system_ext=1 \
 		    -C cluster1.has_large_va=1 \
