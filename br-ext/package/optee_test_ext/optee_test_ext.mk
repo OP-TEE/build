@@ -48,7 +48,8 @@ define OPTEE_TEST_EXT_BUILD_TAS
 endef
 
 define OPTEE_TEST_EXT_INSTALL_TAS
-	@$(foreach f,$(wildcard $(@D)/ta/*/out/ta/*/*.ta), \
+	@$(foreach f,$(wildcard $(@D)/ta/*/out/ta/*/*.ta \
+				$(@D)/ta/*/out/ta/*/*.ta.v1), \
 		mkdir -p $(TARGET_DIR)/lib/optee_armtz && \
 		$(INSTALL) -v -p  --mode=444 \
 			--target-directory=$(TARGET_DIR)/lib/optee_armtz $f \
