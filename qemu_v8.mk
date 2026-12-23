@@ -91,6 +91,11 @@ PAUTH ?= n
 # Option to configure Memory Tagging Extension
 MEMTAG ?= n
 
+ifeq ($(QEMU_RPMB),y)
+BR2_ROOTFS_OVERLAY += $(ROOT)/build/br-ext/board/qemu/overlay-rpmb
+BR2_PACKAGE_OPTEE_CLIENT_EXT_RPMB_EMU = n
+endif
+
 include common.mk
 
 ################################################################################
@@ -167,6 +172,14 @@ endif
 ifeq ($(WITH_SCMI),y)
 TARGET_DEPS		+= $(SCMI_DTB)
 endif
+
+ifeq ($(QEMU_RPMB),y)
+TARGET_DEPS += $(BINARIES_PATH)/mmc0.img
+TARGET_CLEAN += $(BINARIES_PATH)/mmc0.img
+endif
+
+$(BINARIES_PATH)/mmc0.img: | $(BINARIES_PATH)
+	truncate --size 2M $@
 
 all: $(TARGET_DEPS)
 
@@ -412,6 +425,9 @@ LINUX_DEFCONFIG_COMMON_ARCH := arm64
 LINUX_DEFCONFIG_COMMON_FILES := \
 		$(LINUX_PATH)/arch/arm64/configs/defconfig \
 		$(CURDIR)/kconfigs/qemu.conf
+ifeq ($(QEMU_RPMB),y)
+LINUX_DEFCONFIG_COMMON_FILES += $(CURDIR)/kconfigs/qemu-rpmb.conf
+endif
 
 linux-defconfig: $(LINUX_PATH)/.config
 
@@ -459,6 +475,9 @@ endif
 # OP-TEE
 ################################################################################
 OPTEE_OS_COMMON_FLAGS += DEBUG=$(DEBUG) CFG_ARM_GICV3=$(GICV3)
+ifeq ($(QEMU_RPMB),y)
+OPTEE_OS_COMMON_FLAGS += CFG_RPMB_FS=y CFG_RPMB_TESTKEY=y
+endif
 OPTEE_OS_COMMON_FLAGS_SPMC_AT_EL_1 = CFG_CORE_SEL1_SPMC=y
 OPTEE_OS_COMMON_FLAGS_SPMC_AT_EL_2 = CFG_CORE_SEL2_SPMC=y
 OPTEE_OS_COMMON_FLAGS_SPMC_AT_EL_2 += CFG_ARM_GICV3=n CFG_CORE_HAFNIUM_INTC=y
@@ -679,6 +698,10 @@ QEMU_BASE_ARGS += -machine sbsa-ref
 QEMU_BASE_ARGS += -drive file=secure-world.rom,format=raw,if=pflash
 QEMU_BASE_ARGS += -drive file=unsecure-world.rom,format=raw,if=pflash
 QEMU_BASE_ARGS += -drive file=boot.img,format=raw,index=0,media=disk
+endif
+ifeq ($(QEMU_RPMB),y)
+QEMU_BASE_ARGS += -drive file=mmc0.img,if=none,format=raw,id=emmc-img -device sdhci-pci
+QEMU_BASE_ARGS += -device emmc,boot-partition-size=0,rpmb-partition-size=1048576,drive=emmc-img
 endif
 
 ifeq ($(SELFBUILT_QEMU),y)
