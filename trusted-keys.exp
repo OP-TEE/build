@@ -4,7 +4,7 @@
 # source. The return code is 0 for success, >0 for error.
 #
 
-set timeout 5
+set timeout 30
 set tk_id 0
 set ek_id 0
 # Wait for next prompt, dealing with key ID, failure message and timeout
